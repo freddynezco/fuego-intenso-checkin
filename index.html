@@ -84,10 +84,6 @@ async function procesarQR(texto){
   const mensaje=document.querySelector(".mensaje-checkin");
   if(mensaje){mensaje.textContent=registro.mensaje||"Respuesta recibida.";mensaje.className="mensaje-checkin "+(registro.ok?"ok":"error")}
   if(registro.estado)mostrarEstados(registro.estado);
-  if(registro.ok && String(consulta.persona.sede||"").trim().toLowerCase()==="ninguna (soy nuevo)"){
-   const aviso=document.getElementById("aviso-consolidacion");
-   if(aviso){aviso.textContent="YA FUE CONSOLIDADO";aviso.className="alerta-consolidada"}
-  }
   finalizar();
  }catch(e){mostrarError(e.message||"No fue posible procesar el código QR.");finalizar()}
 }
@@ -96,8 +92,10 @@ function mostrarPersona(p){
  const sede=String(p.sede==null?"":p.sede).trim();
  const esPersonaNueva=sede.toLowerCase()==="ninguna (soy nuevo)";
  const diaActual=Number(document.getElementById("dia").value);
- const asistioAntes=(diaActual>=2 && Boolean(p.checkinDia1)) || (diaActual>=3 && Boolean(p.checkinDia2));
- const yaConsolidado=esPersonaNueva && (asistioAntes || Boolean(p["checkinDia"+diaActual]));
+ // Solo cuentan las jornadas anteriores; el ingreso de hoy no cambia la alerta.
+ const asistioAntes=(diaActual>=2 && Boolean(p.checkinDia1)) ||
+                    (diaActual>=3 && (Boolean(p.checkinDia1) || Boolean(p.checkinDia2)));
+ const yaConsolidado=esPersonaNueva && asistioAntes;
  resultado.innerHTML='<div class="tarjeta"><div><b>Inscripción N.º:</b> '+seguro(p.consecutivo)+'</div>'+
  '<div><b>Nombre:</b> '+seguro(p.nombre)+'</div><div><b>Documento:</b> '+seguro(p.documento)+'</div>'+
  '<div class="sede"><b>Sede:</b> '+(sede?seguro(sede):"No registrada")+'</div>'+
