@@ -12,7 +12,7 @@ h1{text-align:center;font-size:24px;color:#333}label{display:block;font-weight:b
 select,button{width:100%;padding:13px;border-radius:8px;font-size:16px}select{border:1px solid #ccc;background:white}
 button{border:0;background:#356ee8;color:#fff;font-weight:bold;margin-top:14px;cursor:pointer}button:disabled{background:#999}
 #reader{width:100%;margin-top:18px}#resultado{margin-top:18px;line-height:1.6;overflow-wrap:anywhere}
-.tarjeta{background:#f1f5f9;padding:15px;border-radius:10px;margin-top:12px}.ok{color:#16803c;font-weight:bold}
+.tarjeta{background:#f1f5f9;padding:15px;border-radius:10px;margin-top:12px}.sede{margin:12px 0;padding:10px;background:#e8eefc;border-radius:8px}.alerta-nueva{margin:12px 0;padding:14px;background:#fff3cd;color:#856404;border:2px solid #ffc107;border-radius:10px;text-align:center;font-weight:800;font-size:18px}.ok{color:#16803c;font-weight:bold}
 .error{color:#c62828;font-weight:bold}.estado{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ddd;padding:7px 0}
 .nota{color:#666;font-size:13px;text-align:center}#nuevo{display:none}
 </style>
@@ -89,8 +89,12 @@ async function procesarQR(texto){
 }
 function mostrarPersona(p){
  resultado.className="";
+ const sede=String(p.sede==null?"":p.sede).trim();
+ const esPersonaNueva=sede.toLowerCase()==="ninguna (soy nuevo)";
  resultado.innerHTML='<div class="tarjeta"><div><b>Inscripción N.º:</b> '+seguro(p.consecutivo)+'</div>'+
- '<div><b>Nombre:</b> '+seguro(p.nombre)+'</div><div><b>Documento:</b> '+seguro(p.documento)+'</div><hr>'+
+ '<div><b>Nombre:</b> '+seguro(p.nombre)+'</div><div><b>Documento:</b> '+seguro(p.documento)+'</div>'+
+ '<div class="sede"><b>Sede:</b> '+(sede?seguro(sede):"No registrada")+'</div>'+
+ (esPersonaNueva?'<div class="alerta-nueva">PERSONA NUEVA: CONSOLIDAR</div>':'')+'<hr>'+
  '<div class="estado"><span>Jueves 3 de diciembre</span><b id="st-jueves">'+(p.checkinDia1?"Ingresó":"Pendiente")+'</b></div>'+
  '<div class="estado"><span>Viernes 4 de diciembre</span><b id="st-viernes">'+(p.checkinDia2?"Ingresó":"Pendiente")+'</b></div>'+
  '<div class="estado"><span>Domingo 6 de diciembre</span><b id="st-domingo">'+(p.checkinDia3?"Ingresó":"Pendiente")+'</b></div>'+
